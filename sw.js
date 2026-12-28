@@ -1,5 +1,5 @@
 /* Chrome Extensions Galore LG – service worker (offline-first for the shell) */
-const CACHE = 'ceg-v2';
+const CACHE = 'ceg-v3';
 const CORE = [
   '/',
   '/index.html',
@@ -13,6 +13,7 @@ const CORE = [
   '/images/ext/csv-checker-icon.png',
   '/images/ext/csv-shopify-icon.png',
   '/images/ext/goae-shot-1.png',
+  '/images/ext/goae-shot-2.png',
   '/images/ext/csv-checker-shot-1.png',
   '/images/ext/csv-shopify-shot-1.png'
 ];

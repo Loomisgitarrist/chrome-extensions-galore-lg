@@ -18,69 +18,97 @@
 <meta property="og:type" content="website">
 <style>
   :root{
-    --ink:#101418; --muted:#5b6570; --line:#e3e8ee; --bg:#ffffff; --soft:#f6f8fa;
-    --accent:#1f6f4a; --accent-ink:#ffffff; --radius:14px;
+    --ink:#0d1216; --muted:#59636e; --line:#e2e7ed; --bg:#ffffff; --soft:#f5f8f6;
+    --accent:#1f7a52; --accent-dark:#16613f; --accent-soft:#e7f3ec;
+    --radius:16px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--ink);
-       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        -webkit-font-smoothing:antialiased}
   a{color:inherit}
   img{max-width:100%;display:block}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-  header.site{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
-              border-bottom:1px solid var(--line);z-index:10}
-  header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:18px;text-decoration:none}
-  .brand img{width:28px;height:28px;border-radius:8px}
-  .brand small{font-weight:500;color:var(--muted);font-size:13px}
-  nav{display:flex;align-items:center;gap:6px}
-  nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+
+  header.site{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+              border-bottom:1px solid var(--line);z-index:20}
+  header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.015em;font-size:18px;
+         text-decoration:none;white-space:nowrap}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  .brand small{font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.02em}
+  nav{display:flex;align-items:center;gap:4px}
+  nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:9px}
   nav a:hover{color:var(--ink);background:var(--soft)}
-  .install-btn{font-size:13px;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:9px;
-               padding:9px 13px;cursor:pointer;display:none}
+  .install-btn{font-size:13px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;
+               padding:10px 14px;cursor:pointer;display:none}
   .install-btn.show{display:inline-block}
-  .hero{padding:76px 0 44px}
-  .hero h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 16px;max-width:820px}
-  .hero p{font-size:19px;color:var(--muted);max-width:660px;margin:0}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding:8px 0 32px}
-  .card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
-        background:var(--bg);transition:box-shadow .15s ease, transform .15s ease}
-  .card:hover{box-shadow:0 8px 28px rgba(16,20,24,.08);transform:translateY(-2px)}
-  .card .shot{border-bottom:1px solid var(--line);background:var(--soft);aspect-ratio:16/10;overflow:hidden}
-  .card .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
-  .card .body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
-  .card .top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-  .card .top img{width:40px;height:40px;border-radius:10px}
-  .card h2{font-size:18px;margin:0;letter-spacing:-.01em;line-height:1.25}
-  .card p{color:var(--muted);font-size:15px;margin:0 0 18px;flex:1}
-  .price{font-size:14px;color:var(--muted);margin-bottom:12px}
-  .price strong{color:var(--ink);font-size:16px}
-  .btn{display:inline-block;text-align:center;padding:11px 16px;border-radius:10px;font-weight:600;font-size:15px;
-       text-decoration:none;background:var(--accent);color:var(--accent-ink);transition:opacity .15s}
-  .btn:hover{opacity:.9}
-  section.how{border-top:1px solid var(--line);padding:52px 0}
-  section.how h2{font-size:24px;margin:0 0 24px;letter-spacing:-.01em}
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-  .step h3{font-size:16px;margin:0 0 6px}
-  .step p{margin:0;color:var(--muted);font-size:15px}
-  .step .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--soft);
-             align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:10px}
-  footer.site{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+
+  /* Hero */
+  .hero{background:linear-gradient(180deg,var(--accent-soft) 0%,#ffffff 100%);
+        padding:80px 0 64px;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+         border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600;color:var(--accent-dark)}
+  .hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.06;letter-spacing:-.03em;margin:22px auto 18px;max-width:900px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{font-size:20px;color:var(--muted);max-width:640px;margin:0 auto 30px}
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:15px 26px;border-radius:12px;font-weight:700;font-size:16px;
+       text-decoration:none;background:var(--accent);color:#fff;border:0;cursor:pointer;
+       box-shadow:0 6px 18px rgba(31,122,82,.25);transition:transform .12s ease, box-shadow .12s ease}
+  .btn:hover{background:var(--accent-dark);transform:translateY(-1px)}
+  .btn.small{padding:12px 20px;font-size:15px}
+  .btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.secondary:hover{background:var(--soft)}
+  .trust{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:34px;
+         font-size:14px;color:var(--muted)}
+  .trust span{display:inline-flex;align-items:center;gap:7px}
+
+  /* Extension sections */
+  .ext{padding:72px 0;border-top:1px solid var(--line)}
+  .ext .inner{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+  .ext.alt .inner{grid-template-columns:1fr 1.05fr}
+  .ext.alt .text{order:2}
+  .ext.alt .shot{order:1}
+  .ext .shot{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--soft);
+             box-shadow:0 18px 46px rgba(13,18,22,.10)}
+  .ext .shot img{width:100%;height:auto}
+  .ext .icon{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .ext .icon img{width:56px;height:56px;border-radius:14px;box-shadow:0 3px 10px rgba(13,18,22,.14)}
+  .ext .kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .ext h2{font-size:clamp(26px,3.2vw,36px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px}
+  .ext p.lead{color:var(--muted);font-size:18px;margin:0 0 20px}
+  .ext ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px}
+  .ext li{padding-left:30px;position:relative;font-size:16px}
+  .ext li::before{content:"✓";position:absolute;left:0;top:-1px;width:20px;height:20px;border-radius:50%;
+                  background:var(--accent-soft);color:var(--accent-dark);font-size:12px;font-weight:800;
+                  display:flex;align-items:center;justify-content:center}
+  .price{font-size:15px;color:var(--muted);margin-bottom:20px}
+  .price strong{color:var(--ink);font-size:18px}
+  .ext .cta-row{justify-content:flex-start}
+
+  footer.site{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;background:var(--soft)}
   footer.site .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
   footer.site a{text-decoration:none;margin-left:18px}
   footer.site a:first-child{margin-left:0}
-  @media (max-width:640px){nav a:not(.install-btn){display:none}.hero{padding:48px 0 32px}}
+
+  @media (max-width:860px){
+    .ext .inner, .ext.alt .inner{grid-template-columns:1fr;gap:28px}
+    .ext.alt .text{order:1}.ext.alt .shot{order:2}
+    nav a:not(.install-btn){display:none}
+    .hero{padding:56px 0 44px}
+  }
 </style>
 </head>
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="/"><img src="/images/brand/pwa-192.png" alt="" width="28" height="28">Chrome Extensions Galore <small>LG</small></a>
+    <a class="brand" href="/"><img src="/images/brand/pwa-192.png" alt="" width="32" height="32">Chrome Extensions Galore <small>LG</small></a>
     <nav>
-      <a href="#erweiterungen">Erweiterungen</a>
-      <a href="#so-gehts">So funktioniert’s</a>
+      <a href="#arztrechnung">Arztrechnung</a>
+      <a href="#csv-checker">CSV Checker</a>
+      <a href="#shopify">Shopify-Import</a>
       <a href="/privacy.html">Datenschutz</a>
       <button class="install-btn" id="install-btn" type="button">App installieren</button>
     </nav>
@@ -90,81 +118,91 @@
 <main>
   <section class="hero">
     <div class="wrap">
-      <h1>Kleine Werkzeuge, die eine lästige Aufgabe richtig machen.</h1>
-      <p>Chrome-Erweiterungen für Rechnungen, Tabellen und Shop-Importe. Alles läuft lokal in deinem Browser – deine Dateien werden nicht hochgeladen. Kostenlos testen, einmal bezahlen, dauerhaft nutzen.</p>
+      <div class="badge">3 Chrome-Erweiterungen · laufen komplett lokal</div>
+      <h1>Weniger <em>Ärger</em> mit Rechnungen, Tabellen und Shop-Importen.</h1>
+      <p>Chrome-Erweiterungen, die eine nervige Aufgabe in Sekunden erledigen – direkt in deinem Browser, ohne Konto und ohne Upload deiner Dateien.</p>
+      <div class="cta-row">
+        <a class="btn" href="#arztrechnung">Erweiterungen ansehen</a>
+        <button class="btn secondary" id="install-hero" type="button">Als App installieren</button>
+      </div>
+      <div class="trust">
+        <span>🔒 Dateien bleiben auf deinem Rechner</span>
+        <span>⚡ Sofort einsatzbereit</span>
+        <span>💶 Einmal zahlen, kein Abo</span>
+      </div>
     </div>
   </section>
 
-  <section id="erweiterungen" class="wrap">
-    <div class="grid">
-      <article class="card">
-        <div class="shot"><img src="/images/ext/goae-shot-1.png" alt="Arztrechnung prüfen – Prüfergebnis einer GOÄ-Rechnung" loading="lazy" width="760" height="475"></div>
-        <div class="body">
-          <div class="top">
-            <img src="/images/ext/goae-icon.png" alt="" width="40" height="40">
-            <h2>Arztrechnung prüfen – GOÄ Rechnungscheck</h2>
-          </div>
-          <p>Rechnet eine GOÄ-Rechnung Zeile für Zeile gegen das Gebührenverzeichnis: falsche Punktzahl, fehlende Begründung über dem 2,3-fachen Satz, doppelte Positionen – und die Differenz in Euro.</p>
-          <div class="price">Kostenlos: 1 Rechnung · <strong>19 € einmalig</strong> für unbegrenzt</div>
-          <a class="btn" href="https://chromewebstore.google.com/detail/igjlcjacpidalkbmdnnikopndfbipnee" target="_blank" rel="noopener">Im Chrome Web Store installieren</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="shot"><img src="/images/ext/csv-checker-shot-1.png" alt="CSV Checker – Prüfergebnis einer CSV-Datei" loading="lazy" width="760" height="475"></div>
-        <div class="body">
-          <div class="top">
-            <img src="/images/ext/csv-checker-icon.png" alt="" width="40" height="40">
-            <h2>CSV Checker – check &amp; fix CSV before upload</h2>
-          </div>
-          <p>Prüft eine CSV-Datei, bevor du sie hochlädst: Trennzeichen, Encoding, Zeilenumbrüche, leere Spalten, doppelte Header – und repariert die typischen Fehler in einem Klick.</p>
-          <div class="price">Kostenlos bis 200 Zeilen · <strong>9 € einmalig</strong> für unbegrenzt</div>
-          <a class="btn" href="https://chromewebstore.google.com/detail/ldoikjmogmoelaaeoailmhpjdmdjgmaf" target="_blank" rel="noopener">Im Chrome Web Store installieren</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="shot"><img src="/images/ext/csv-shopify-shot-1.png" alt="CSV to Shopify Import – Spaltenzuordnung" loading="lazy" width="760" height="475"></div>
-        <div class="body">
-          <div class="top">
-            <img src="/images/ext/csv-shopify-icon.png" alt="" width="40" height="40">
-            <h2>CSV to Shopify Import – column mapper</h2>
-          </div>
-          <p>Mappt eine Lieferanten-CSV auf das Shopify-Importformat – Header, Varianten, Bilder, Gewicht – und merkt sich die Zuordnung beim nächsten Mal.</p>
-          <div class="price">Kostenlos bis 200 Produkte · <strong>9 € einmalig</strong> für unbegrenzt</div>
-          <a class="btn" href="https://chromewebstore.google.com/detail/obdkghgllmpfhlpincpjkfppglkdliln" target="_blank" rel="noopener">Im Chrome Web Store installieren</a>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section id="so-gehts" class="how">
-    <div class="wrap">
-      <h2>So funktioniert’s</h2>
-      <div class="steps">
-        <div class="step">
-          <div class="num">1</div>
-          <h3>Installieren</h3>
-          <p>Ein Klick im Chrome Web Store. Kein Konto, keine Anmeldung.</p>
-        </div>
-        <div class="step">
-          <div class="num">2</div>
-          <h3>Lokal ausprobieren</h3>
-          <p>Die Erweiterung arbeitet im Browser an deiner Datei. Nichts verlässt deinen Rechner.</p>
-        </div>
-        <div class="step">
-          <div class="num">3</div>
-          <h3>Einmal freischalten</h3>
-          <p>Wenn es passt: einmalig bezahlen, dauerhaft nutzen. Kein Abo.</p>
+  <!-- 1: Arztrechnung -->
+  <section class="ext" id="arztrechnung">
+    <div class="wrap inner">
+      <div class="text">
+        <div class="icon"><img src="/images/ext/goae-icon.png" alt="Icon Arztrechnung prüfen" width="56" height="56">
+          <span class="kicker">Für gesetzlich &amp; privat Versicherte</span></div>
+        <h2>Zu viel bezahlt? Prüfe deine Arztrechnung in 30 Sekunden.</h2>
+        <p class="lead">Rechnet deine GOÄ-Rechnung Zeile für Zeile gegen das Gebührenverzeichnis – und sagt dir genau, was nicht stimmt.</p>
+        <ul>
+          <li>Findet falsche Punktzahlen und doppelte Positionen</li>
+          <li>Zeigt fehlende Begründungen über dem 2,3-fachen Satz</li>
+          <li>Nennt dir in Euro, wie viel zu viel berechnet wurde</li>
+        </ul>
+        <div class="price">Kostenlos: 1 Rechnung prüfen · <strong>19 € einmalig</strong> für unbegrenzt</div>
+        <div class="cta-row">
+          <a class="btn small" href="https://chromewebstore.google.com/detail/igjlcjacpidalkbmdnnikopndfbipnee" target="_blank" rel="noopener">Kostenlos im Chrome Web Store testen →</a>
         </div>
       </div>
+      <div class="shot"><img src="/images/ext/goae-shot-2.png" alt="Arztrechnung prüfen – Prüfergebnis einer GOÄ-Rechnung" width="760" height="475"></div>
+    </div>
+  </section>
+
+  <!-- 2: CSV Checker -->
+  <section class="ext alt" id="csv-checker">
+    <div class="wrap inner">
+      <div class="text">
+        <div class="icon"><img src="/images/ext/csv-checker-icon.png" alt="Icon CSV Checker" width="56" height="56">
+          <span class="kicker">Für alle, die CSVs hochladen</span></div>
+        <h2>Deine CSV macht Probleme? Finde den Fehler, bevor du sie hochlädst.</h2>
+        <p class="lead">Prüft die Datei auf die typischen Fehler, die Importe abbrechen lassen – und repariert sie in einem Klick.</p>
+        <ul>
+          <li>Prüft Trennzeichen, Encoding und Zeilenumbrüche</li>
+          <li>Findet leere Spalten und doppelte Header</li>
+          <li>Repariert die typischen Fehler sofort</li>
+        </ul>
+        <div class="price">Kostenlos bis 200 Zeilen · <strong>9 € einmalig</strong> für unbegrenzt</div>
+        <div class="cta-row">
+          <a class="btn small" href="https://chromewebstore.google.com/detail/ldoikjmogmoelaaeoailmhpjdmdjgmaf" target="_blank" rel="noopener">Kostenlos im Chrome Web Store testen →</a>
+        </div>
+      </div>
+      <div class="shot"><img src="/images/ext/csv-checker-shot-1.png" alt="CSV Checker – Prüfergebnis einer CSV-Datei" width="760" height="475"></div>
+    </div>
+  </section>
+
+  <!-- 3: Shopify -->
+  <section class="ext" id="shopify">
+    <div class="wrap inner">
+      <div class="text">
+        <div class="icon"><img src="/images/ext/csv-shopify-icon.png" alt="Icon CSV to Shopify Import" width="56" height="56">
+          <span class="kicker">Für Shopify-Shops &amp; Dropshipper</span></div>
+        <h2>Lieferanten-CSV? In zwei Minuten Shopify-fertig.</h2>
+        <p class="lead">Ordnet die Spalten einer Lieferanten-CSV automatisch dem Shopify-Importformat zu und merkt sich die Zuordnung.</p>
+        <ul>
+          <li>Header, Varianten, Bilder und Gewicht richtig mappen</li>
+          <li>Zuordnung wird gespeichert – beim nächsten Mal ein Klick</li>
+          <li>Kein manuelles Umkopieren in Tabellen mehr</li>
+        </ul>
+        <div class="price">Kostenlos bis 200 Produkte · <strong>9 € einmalig</strong> für unbegrenzt</div>
+        <div class="cta-row">
+          <a class="btn small" href="https://chromewebstore.google.com/detail/obdkghgllmpfhlpincpjkfppglkdliln" target="_blank" rel="noopener">Kostenlos im Chrome Web Store testen →</a>
+        </div>
+      </div>
+      <div class="shot"><img src="/images/ext/csv-shopify-shot-1.png" alt="CSV to Shopify Import – Spaltenzuordnung" width="760" height="475"></div>
     </div>
   </section>
 </main>
 
 <footer class="site">
   <div class="wrap">
-    <div>© 2026 Chrome Extensions Galore LG</div>
+    <div>© 2027 Chrome Extensions Galore LG</div>
     <div>
       <a href="/privacy.html">Datenschutz</a>
       <a href="/terms.html">Nutzungsbedingungen</a>
@@ -174,25 +212,18 @@
 
 <script>
 let deferredPrompt = null;
-const btn = document.getElementById('install-btn');
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  btn.classList.add('show');
-});
-btn && btn.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  btn.classList.remove('show');
-});
-window.addEventListener('appinstalled', () => btn && btn.classList.remove('show'));
+const heroBtn = document.getElementById('install-hero');
+const navBtn = document.getElementById('install-btn');
+function showInstall(){ [heroBtn, navBtn].forEach(b => b && b.classList.add('show')); }
+function hideInstall(){ [heroBtn, navBtn].forEach(b => b && b.classList.remove('show')); }
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; showInstall(); });
+async function promptInstall(){ if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; hideInstall(); }
+heroBtn && heroBtn.addEventListener('click', promptInstall);
+navBtn && navBtn.addEventListener('click', promptInstall);
+window.addEventListener('appinstalled', hideInstall);
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
 </script>
 </body>
