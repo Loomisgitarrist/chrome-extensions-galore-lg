@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loomyloo – Chrome-Erweiterungen für Rechnungen, Tabellen und Shop-Importe</title>
+<meta name="description" content="Drei Chrome-Erweiterungen, die eine Aufgabe richtig machen: Arztrechnung prüfen (GOÄ), CSV vor dem Upload prüfen, Lieferanten-CSV für Shopify importieren. Alles lokal im Browser.">
+<style>
+  :root{
+    --ink:#101418; --muted:#5b6570; --line:#e3e8ee; --bg:#ffffff; --soft:#f6f8fa;
+    --accent:#1f6f4a; --accent-ink:#ffffff; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header.site{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+              border-bottom:1px solid var(--line);z-index:10}
+  header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:18px;text-decoration:none}
+  .brand span.dot{width:12px;height:12px;border-radius:3px;background:var(--accent);display:inline-block}
+  nav a{font-size:14px;color:var(--muted);text-decoration:none;margin-left:20px}
+  nav a:hover{color:var(--ink)}
+  .hero{padding:76px 0 44px}
+  .hero h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 16px;max-width:820px}
+  .hero p{font-size:19px;color:var(--muted);max-width:660px;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;padding:8px 0 32px}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;
+        background:var(--bg);transition:box-shadow .15s ease, transform .15s ease}
+  .card:hover{box-shadow:0 8px 28px rgba(16,20,24,.08);transform:translateY(-2px)}
+  .card .icon{width:46px;height:46px;border-radius:12px;background:var(--soft);display:flex;align-items:center;
+              justify-content:center;font-size:22px;margin-bottom:16px}
+  .card h2{font-size:19px;margin:0 0 6px;letter-spacing:-.01em;line-height:1.25}
+  .card p{color:var(--muted);font-size:15px;margin:0 0 18px;flex:1}
+  .price{font-size:14px;color:var(--muted);margin-bottom:12px}
+  .price strong{color:var(--ink);font-size:16px}
+  .btn{display:inline-block;text-align:center;padding:11px 16px;border-radius:10px;font-weight:600;font-size:15px;
+       text-decoration:none;background:var(--accent);color:var(--accent-ink);transition:opacity .15s}
+  .btn:hover{opacity:.9}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:8px}
+  section.how{border-top:1px solid var(--line);padding:52px 0}
+  section.how h2{font-size:24px;margin:0 0 24px;letter-spacing:-.01em}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .step h3{font-size:16px;margin:0 0 6px}
+  .step p{margin:0;color:var(--muted);font-size:15px}
+  .step .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--soft);
+             align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:10px}
+  footer.site{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+  footer.site .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+  footer.site a{text-decoration:none;margin-left:18px}
+  footer.site a:first-child{margin-left:0}
+  @media (max-width:560px){nav{display:none}.hero{padding:48px 0 32px}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot"></span>Loomyloo</a>
+    <nav>
+      <a href="#erweiterungen">Erweiterungen</a>
+      <a href="#so-gehts">So funktioniert’s</a>
+      <a href="/privacy.html">Datenschutz</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Kleine Werkzeuge, die eine lästige Aufgabe richtig machen.</h1>
+      <p>Chrome-Erweiterungen für Rechnungen, Tabellen und Shop-Importe. Alles läuft lokal in deinem Browser – deine Dateien werden nicht hochgeladen. Kostenlos testen, einmal bezahlen, dauerhaft nutzen.</p>
+    </div>
+  </section>
+
+  <section id="erweiterungen" class="wrap">
+    <div class="grid">
+      <article class="card">
+        <div class="icon">🧾</div>
+        <h2>Arztrechnung prüfen – GOÄ Rechnungscheck</h2>
+        <p>Rechnet eine GOÄ-Rechnung Zeile für Zeile gegen das Gebührenverzeichnis: falsche Punktzahl, fehlende Begründung über dem 2,3-fachen Satz, doppelte Positionen – und die Differenz in Euro.</p>
+        <div class="price">Kostenlos: 1 Rechnung · <strong>19 € einmalig</strong> für unbegrenzt</div>
+        <a class="btn" href="https://chromewebstore.google.com/detail/igjlcjacpidalkbmdnnikopndfbipnee" target="_blank" rel="noopener">Im Chrome Web Store installieren</a>
+      </article>
+
+      <article class="card">
+        <div class="icon">📄</div>
+        <h2>CSV Checker – check &amp; fix CSV before upload</h2>
+        <p>Prüft eine CSV-Datei, bevor du sie hochlädst: Trennzeichen, Encoding, Zeilenumbrüche, leere Spalten, doppelte Header – und repariert die typischen Fehler in einem Klick.</p>
+        <div class="price">Kostenlos bis 200 Zeilen · <strong>9 € einmalig</strong> für unbegrenzt</div>
+        <a class="btn" href="https://chromewebstore.google.com/detail/ldoikjmogmoelaaeoailmhpjdmdjgmaf" target="_blank" rel="noopener">Im Chrome Web Store installieren</a>
+      </article>
+
+      <article class="card">
+        <div class="icon">🛍️</div>
+        <h2>CSV to Shopify Import – column mapper</h2>
+        <p>Mappt eine Lieferanten-CSV auf das Shopify-Importformat – Header, Varianten, Bilder, Gewicht – und merkt sich die Zuordnung beim nächsten Mal.</p>
+        <div class="price">Kostenlos bis 200 Produkte · <strong>9 € einmalig</strong> für unbegrenzt</div>
+        <a class="btn" href="https://chromewebstore.google.com/detail/obdkghgllmpfhlpincpjkfppglkdliln" target="_blank" rel="noopener">Im Chrome Web Store installieren</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="so-gehts" class="how">
+    <div class="wrap">
+      <h2>So funktioniert’s</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>Installieren</h3>
+          <p>Ein Klick im Chrome Web Store. Kein Konto, keine Anmeldung.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>Lokal ausprobieren</h3>
+          <p>Die Erweiterung arbeitet im Browser an deiner Datei. Nichts verlässt deinen Rechner.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>Einmal freischalten</h3>
+          <p>Wenn es passt: einmalig bezahlen, dauerhaft nutzen. Kein Abo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© 2026 Loomyloo</div>
+    <div>
+      <a href="/privacy.html">Datenschutz</a>
+      <a href="/terms.html">Nutzungsbedingungen</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
