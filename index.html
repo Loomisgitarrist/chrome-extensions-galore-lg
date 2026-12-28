@@ -93,6 +93,32 @@
   footer.site a{text-decoration:none;margin-left:18px}
   footer.site a:first-child{margin-left:0}
 
+
+  /* Why strip */
+  .why{background:var(--ink);color:#fff;padding:46px 0}
+  .why .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px}
+  .why h3{font-size:16px;margin:0 0 6px;letter-spacing:-.01em}
+  .why p{font-size:14px;color:#a9b4bd;margin:0}
+  .why .n{font-size:13px;font-weight:800;color:#7fd3a9;display:block;margin-bottom:8px;letter-spacing:.06em}
+  /* FAQ */
+  .faq{padding:64px 0;border-top:1px solid var(--line)}
+  .faq h2{font-size:28px;letter-spacing:-.02em;margin:0 0 22px}
+  .faq details{border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px;background:#fff}
+  .faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";color:var(--accent);font-size:20px;font-weight:700}
+  .faq details[open] summary::after{content:"–"}
+  .faq details p{margin:12px 0 0;color:var(--muted);font-size:15px}
+  /* Sticky CTA */
+  .sticky-cta{position:fixed;left:0;right:0;bottom:0;background:rgba(13,18,22,.94);color:#fff;
+              display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 20px;z-index:30;
+              backdrop-filter:blur(6px);transform:translateY(110%);transition:transform .25s ease}
+  .sticky-cta.show{transform:translateY(0)}
+  .sticky-cta span{font-size:14px;color:#c8d2da}
+  .sticky-cta a{background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:14px;
+                padding:10px 18px;border-radius:10px}
+  @media (max-width:620px){.sticky-cta span{display:none}}
+
   @media (max-width:860px){
     .ext .inner, .ext.alt .inner{grid-template-columns:1fr;gap:28px}
     .ext.alt .text{order:1}.ext.alt .shot{order:2}
@@ -130,6 +156,16 @@
         <span>⚡ Sofort einsatzbereit</span>
         <span>💶 Einmal zahlen, kein Abo</span>
       </div>
+    </div>
+  </section>
+
+
+  <section class="why">
+    <div class="wrap">
+      <div><span class="n">01 · LOKAL</span><h3>Deine Dateien bleiben bei dir</h3><p>Alles läuft im Browser. Kein Upload, kein Server, kein Konto.</p></div>
+      <div><span class="n">02 · SCHNELL</span><h3>Ergebnis in Sekunden</h3><p>Datei rein, Prüfung raus – statt stundenlangem Vergleichen von Hand.</p></div>
+      <div><span class="n">03 · FAIR</span><h3>Einmal zahlen, dauerhaft nutzen</h3><p>Kein Abo. Kostenlos testen, erst dann freischalten, wenn es hilft.</p></div>
+      <div><span class="n">04 · KONKRET</span><h3>Antworten in Euro, nicht in Hinweisen</h3><p>Die Erweiterungen sagen dir, was falsch ist – und was es dich kostet.</p></div>
     </div>
   </section>
 
@@ -198,6 +234,16 @@
       <div class="shot"><img src="/images/ext/csv-shopify-shot-1.png" alt="CSV to Shopify Import – Spaltenzuordnung" width="760" height="475"></div>
     </div>
   </section>
+
+  <section class="faq">
+    <div class="wrap">
+      <h2>Häufige Fragen</h2>
+      <details><summary>Was kostet die Nutzung?</summary><p>Jede Erweiterung hat eine kostenlose Testversion. Wenn sie dir hilft, schaltest du sie einmalig frei – 9 € oder 19 €, je nach Erweiterung. Kein Abo.</p></details>
+      <details><summary>Werden meine Dateien hochgeladen?</summary><p>Nein. Die Prüfung läuft komplett in deinem Browser. Deine Rechnungen und CSV-Dateien verlassen deinen Rechner nicht.</p></details>
+      <details><summary>Brauche ich ein Konto?</summary><p>Nein. Installieren, Datei auswählen, loslegen. Für die Freischaltung reicht eine E-Mail-Adresse beim Bezahlvorgang.</p></details>
+      <details><summary>Wo installiere ich die Erweiterungen?</summary><p>Im Chrome Web Store – der Button in jedem Abschnitt oben führt direkt zur richtigen Seite.</p></details>
+    </div>
+  </section>
 </main>
 
 <footer class="site">
@@ -222,9 +268,21 @@ heroBtn && heroBtn.addEventListener('click', promptInstall);
 navBtn && navBtn.addEventListener('click', promptInstall);
 window.addEventListener('appinstalled', hideInstall);
 
+
+window.addEventListener('scroll', () => {
+  const el = document.getElementById('sticky-cta');
+  if (el) el.classList.toggle('show', window.scrollY > 700);
+}, {passive:true});
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
 </script>
+
+<div class="sticky-cta" id="sticky-cta">
+  <span>Kostenlos testen – ohne Konto, ohne Upload.</span>
+  <a href="#arztrechnung">Erweiterung ansehen →</a>
+</div>
+
 </body>
 </html>
