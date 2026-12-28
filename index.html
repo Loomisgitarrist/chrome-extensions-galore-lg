@@ -41,9 +41,6 @@
   nav{display:flex;align-items:center;gap:4px}
   nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:9px}
   nav a:hover{color:var(--ink);background:var(--soft)}
-  .install-btn{font-size:13px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;
-               padding:10px 14px;cursor:pointer;display:none}
-  .install-btn.show{display:inline-block}
 
   /* Hero */
   .hero{background:linear-gradient(180deg,var(--accent-soft) 0%,#ffffff 100%);
@@ -136,7 +133,6 @@
       <a href="#csv-checker">CSV Checker</a>
       <a href="#shopify">Shopify-Import</a>
       <a href="/privacy.html">Datenschutz</a>
-      <button class="install-btn" id="install-btn" type="button">App installieren</button>
     </nav>
   </div>
 </header>
@@ -149,7 +145,6 @@
       <p>Chrome-Erweiterungen, die eine nervige Aufgabe in Sekunden erledigen – direkt in deinem Browser, ohne Konto und ohne Upload deiner Dateien.</p>
       <div class="cta-row">
         <a class="btn" href="#arztrechnung">Erweiterungen ansehen</a>
-        <button class="btn secondary" id="install-hero" type="button">Als App installieren</button>
       </div>
       <div class="trust">
         <span>🔒 Dateien bleiben auf deinem Rechner</span>
@@ -257,23 +252,6 @@
 </footer>
 
 <script>
-let deferredPrompt = null;
-const heroBtn = document.getElementById('install-hero');
-const navBtn = document.getElementById('install-btn');
-function showInstall(){ [heroBtn, navBtn].forEach(b => b && b.classList.add('show')); }
-function hideInstall(){ [heroBtn, navBtn].forEach(b => b && b.classList.remove('show')); }
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; showInstall(); });
-async function promptInstall(){ if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; hideInstall(); }
-heroBtn && heroBtn.addEventListener('click', promptInstall);
-navBtn && navBtn.addEventListener('click', promptInstall);
-window.addEventListener('appinstalled', hideInstall);
-
-
-window.addEventListener('scroll', () => {
-  const el = document.getElementById('sticky-cta');
-  if (el) el.classList.toggle('show', window.scrollY > 700);
-}, {passive:true});
-
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
