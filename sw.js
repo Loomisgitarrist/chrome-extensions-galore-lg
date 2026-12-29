@@ -1,8 +1,10 @@
 /* Chrome Extensions Galore LG – service worker (offline-first for the shell) */
-const CACHE = 'ceg-v3';
+const CACHE = 'ceg-v4';
 const CORE = [
   '/',
   '/index.html',
+  '/privacy.html',
+  '/terms.html',
   '/manifest.webmanifest',
   '/images/brand/pwa-192.png',
   '/images/brand/pwa-512.png',
