@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to Shopify Import — column mapper (free, in your browser)</title>
+<meta name="description" content="Drop a supplier CSV. Columns are matched to Shopify's import format automatically, prices and weights cleaned, and you download a Shopify-ready file. Runs entirely in your browser — nothing is uploaded.">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
+<style>
+  :root{
+    --ink:#0d1216; --muted:#59636e; --line:#e2e7ed; --bg:#ffffff; --soft:#f5f8f6;
+    --accent:#1f7a52; --accent-dark:#16613f; --accent-soft:#e7f3ec; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+  header.site{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+              border-bottom:1px solid var(--line);z-index:20}
+  header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px;max-width:1100px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.015em;font-size:18px;text-decoration:none;white-space:nowrap}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:9px}
+  nav a:hover{color:var(--ink);background:var(--soft)}
+  main{padding:44px 0 70px}
+  h1{font-size:clamp(28px,4.4vw,42px);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:19px;color:var(--muted);margin:0 0 26px;max-width:680px}
+  .drop{border:2px dashed #b9d6c6;border-radius:var(--radius);background:var(--accent-soft);
+        padding:34px 24px;text-align:center;cursor:pointer;transition:background .15s}
+  .drop:hover,.drop.over{background:#dcf0e4}
+  .drop strong{display:block;font-size:18px;margin-bottom:6px}
+  .drop span{color:var(--muted);font-size:14px}
+  input[type=file]{display:none}
+  .btn{display:inline-block;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;
+       text-decoration:none;background:var(--accent);color:#fff;border:0;cursor:pointer;
+       box-shadow:0 6px 18px rgba(31,122,82,.25)}
+  .btn:hover{background:var(--accent-dark)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.small{padding:10px 16px;font-size:14px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:var(--soft)}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:22px;background:#fff}
+  .card h2{font-size:20px;letter-spacing:-.01em;margin:0 0 6px}
+  .card p.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .map-row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0}
+  .map-row .src{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .map-row .arrow{color:var(--muted);text-align:center}
+  select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff;color:var(--ink)}
+  .mapped{border-color:#b9d6c6;background:#f3fbf6}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;margin:6px 0 14px}
+  .stat b{display:block;font-size:24px;letter-spacing:-.02em}
+  .stat span{font-size:13px;color:var(--muted)}
+  .issues{margin:0;padding-left:18px;color:#7a4d00;font-size:14px}
+  .issues li{margin-bottom:4px}
+  table.preview{width:100%;border-collapse:collapse;font-size:13px}
+  table.preview th,table.preview td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  table.preview th{background:var(--soft);font-weight:700;white-space:nowrap}
+  .scroll{overflow:auto;max-height:300px;border:1px solid var(--line);border-radius:10px}
+  .paywall{border:1px solid #e6c76a;background:#fffaf0;border-radius:var(--radius);padding:22px;margin-top:22px}
+  .paywall h2{font-size:20px;margin:0 0 6px}
+  .paywall p{font-size:15px;color:#5a4a1e;margin:0 0 14px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .paid-badge{display:inline-block;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;
+              font-size:13px;padding:4px 10px;border-radius:999px;margin-left:8px}
+  .foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .hidden{display:none}
+  .err{color:#a33;font-size:14px;margin-top:10px}
+  @media(max-width:620px){.map-row{grid-template-columns:1fr 22px 1fr}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/images/brand/pwa-192.png" alt="">
+      Chrome Extensions Galore LG
+    </a>
+    <nav>
+      <a href="/">All extensions</a>
+      <a href="https://chromewebstore.google.com/detail/obdkghgllmpfhlpincpjkfppglkdliln" target="_blank" rel="noopener">Chrome extension</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Supplier CSV → <em>Shopify import format</em></h1>
+  <p class="lead">Drop your supplier CSV. The columns are matched to Shopify's product CSV automatically, prices and weights are cleaned, and you download an import-ready file. Everything happens on this page — <strong>nothing is uploaded</strong>.</p>
+
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a CSV file">
+    <strong>Drop a CSV file here, or click to choose one</strong>
+    <span>Stays on your device · works with , ; and tab separated files</span>
+  </div>
+  <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv">
+
+  <div id="warnings" class="err hidden"></div>
+
+  <section class="card hidden" id="mapCard">
+    <h2>Column mapping</h2>
+    <p class="hint">Found <b id="colCount">0</b> columns and <b id="rowCount">0</b> products. Each column is matched to a Shopify field — change any dropdown that is wrong.</p>
+    <div id="mapRows"></div>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <h2>Ready for Shopify <span class="paid-badge hidden" id="paidBadge">Unlimited unlocked</span></h2>
+    <div class="stats">
+      <div class="stat"><b id="sProducts">0</b><span>products</span></div>
+      <div class="stat"><b id="sCols">0</b><span>columns mapped</span></div>
+      <div class="stat"><b id="sPrices">0</b><span>prices cleaned</span></div>
+    </div>
+    <div id="issuesBox" class="hidden">
+      <p class="hint" style="margin-bottom:6px"><b>Things to check in your file</b></p>
+      <ul class="issues" id="issues"></ul>
+    </div>
+    <div class="scroll" style="margin-top:14px"><table class="preview" id="preview"></table></div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" id="download">Download Shopify CSV</button>
+      <span id="sizeNote" class="hint" style="margin:0"></span>
+    </div>
+  </section>
+
+  <div class="paywall hidden" id="paywall">
+    <h2>This file has <span id="pwRows">0</span> products — the free tier goes up to 200</h2>
+    <p>The free version converts the first 200 products. Unlock unlimited conversion for <b>€9</b> — one-time, no subscription, no account needed.</p>
+    <div class="actions">
+      <button class="btn" id="unlock">Unlock unlimited — €9</button>
+      <button class="btn ghost" id="checkPaid">I already paid — check again</button>
+      <button class="btn ghost" id="downloadFree">Download the first 200 rows</button>
+    </div>
+    <div id="payErr" class="err hidden"></div>
+  </div>
+
+  <p class="foot">Same logic as the Chrome extension <a href="https://chromewebstore.google.com/detail/obdkghgllmpfhlpincpjkfppglkdliln" target="_blank" rel="noopener">CSV to Shopify Import</a> — install it if you import supplier feeds every week. No file ever leaves this page.</p>
+</main>
+
+<script src="/js/shopify-mapper.js"></script>
+<script>
+(function(){
+  'use strict';
+  var M = window.ShopifyMapper;
+  var SLUG = 'shopify-csv-bridge';
+  var FREE_ROWS = 200;
+  var state = { parsed:null, mapping:null, built:null, paid:false, apiKey:null };
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- ExtensionPay (web-safe: key in localStorage) ---------- */
+  function keyStore(){
+    try { return localStorage.getItem('ep_key_' + SLUG); } catch(e){ return state.apiKey; }
+  }
+  function setKey(k){ state.apiKey = k; try { localStorage.setItem('ep_key_' + SLUG, k); } catch(e){} }
+  function api(path, opts){
+    return fetch('https://extensionpay.com/extension/' + SLUG + '/' + path, opts).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function ensureKey(){
+    var k = keyStore();
+    if (k) { state.apiKey = k; return Promise.resolve(k); }
+    return api('api/new-key', { method:'POST' }).then(function(k){
+      // response is a JSON string
+      var key = (typeof k === 'string') ? k : String(k);
+      setKey(key); return key;
+    });
+  }
+  function refreshPaid(){
+    return ensureKey().then(function(k){
+      return api('api/v2/user?api_key=' + encodeURIComponent(k));
+    }).then(function(u){
+      state.paid = !!(u && u.paid);
+      renderPaid();
+      return state.paid;
+    }).catch(function(){ return state.paid; });
+  }
+  function renderPaid(){
+    $('paidBadge').classList.toggle('hidden', !state.paid);
+    if (state.paid) $('paywall').classList.add('hidden');
+  }
+  function startUnlock(){
+    ensureKey().then(function(k){
+      window.open('https://extensionpay.com/extension/' + SLUG + '/choose-plan?api_key=' + encodeURIComponent(k), '_blank', 'noopener');
+      $('payErr').classList.remove('hidden');
+      $('payErr').textContent = 'After paying, come back to this tab — the unlock is picked up automatically.';
+    }).catch(function(){ $('payErr').classList.remove('hidden'); $('payErr').textContent = 'Could not reach the payment page. Check your connection and try again.'; });
+  }
+
+  /* ---------- CSV loading ---------- */
+  function handleFile(file){
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){ loadText(String(reader.result || '')); };
+    reader.onerror = function(){ showWarn('The file could not be read.'); };
+    reader.readAsText(file);
+  }
+  function showWarn(msg){
+    $('warnings').classList.toggle('hidden', !msg);
+    $('warnings').textContent = msg || '';
+  }
+  function loadText(text){
+    showWarn('');
+    var parsed;
+    try { parsed = M.parseCsv(text); } catch(e){ showWarn('This file could not be read as CSV.'); return; }
+    if (!parsed.headers || !parsed.headers.length) { showWarn('The file is empty — no columns found.'); return; }
+    state.parsed = parsed;
+    state.mapping = M.autoMap(parsed.headers);
+    if (parsed.warnings && parsed.warnings.length) showWarn(parsed.warnings.join(' '));
+    $('colCount').textContent = parsed.headers.length;
+    $('rowCount').textContent = parsed.rows.length;
+    renderMapping();
+    $('mapCard').classList.remove('hidden');
+    rebuild();
+  }
+
+  /* ---------- mapping UI ---------- */
+  function renderMapping(){
+    var box = $('mapRows');
+    box.innerHTML = '';
+    state.parsed.headers.forEach(function(h, i){
+      var row = document.createElement('div');
+      row.className = 'map-row';
+      var src = document.createElement('div');
+      src.className = 'src';
+      src.textContent = h;
+      src.title = h;
+      var arrow = document.createElement('div');
+      arrow.className = 'arrow';
+      arrow.textContent = '→';
+      var sel = document.createElement('select');
+      var o0 = document.createElement('option');
+      o0.value = ''; o0.textContent = '— do not import —';
+      sel.appendChild(o0);
+      M.SHOPIFY_COLUMNS.forEach(function(c){
+        var o = document.createElement('option');
+        o.value = c.key; o.textContent = c.header + ' — ' + c.label;
+        sel.appendChild(o);
+      });
+      sel.value = state.mapping[i] || '';
+      sel.addEventListener('change', function(){
+        // keep each Shopify field unique
+        var v = sel.value;
+        if (v) {
+          state.mapping = state.mapping.map(function(k, j){ return (j !== i && k === v) ? null : k; });
+          state.mapping[i] = v;
+          renderMapping();
+        } else {
+          state.mapping[i] = null;
+        }
+        rebuild();
+      });
+      row.appendChild(src); row.appendChild(arrow); row.appendChild(sel);
+      box.appendChild(row);
+    });
+    // highlight mapped rows
+    Array.prototype.forEach.call(box.querySelectorAll('select'), function(sel){
+      sel.classList.toggle('mapped', !!sel.value);
+    });
+  }
+
+  /* ---------- build + preview ---------- */
+  function rebuild(){
+    if (!state.parsed) return;
+    var built;
+    try { built = M.build(state.parsed, state.mapping); } catch(e){ showWarn('Could not convert this file.'); return; }
+    state.built = built;
+    $('resultCard').classList.remove('hidden');
+    $('sProducts').textContent = built.rows.length;
+    $('sCols').textContent = built.stats.mappedColumns;
+    $('sPrices').textContent = built.stats.pricesCleaned;
+
+    var issues = built.issues || [];
+    $('issuesBox').classList.toggle('hidden', !issues.length);
+    var ul = $('issues'); ul.innerHTML = '';
+    issues.slice(0, 12).forEach(function(it){
+      var li = document.createElement('li'); li.textContent = it.text; ul.appendChild(li);
+    });
+    if (issues.length > 12) {
+      var li2 = document.createElement('li'); li2.textContent = '+ ' + (issues.length - 12) + ' more…'; ul.appendChild(li2);
+    }
+
+    renderPreview(built);
+
+    var over = built.rows.length > FREE_ROWS && !state.paid;
+    $('paywall').classList.toggle('hidden', !over);
+    $('pwRows').textContent = built.rows.length;
+    $('sizeNote').textContent = over
+      ? 'Free tier: first ' + FREE_ROWS + ' of ' + built.rows.length + ' products.'
+      : (built.rows.length + ' products · ' + fmtBytes((built.csv || '').length));
+  }
+  function renderPreview(built){
+    var t = $('preview'); t.innerHTML = '';
+    var cols = built.headers.slice(0, 8);
+    var thead = document.createElement('thead');
+    var tr = document.createElement('tr');
+    cols.forEach(function(h){ var th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
+    thead.appendChild(tr); t.appendChild(thead);
+    var tb = document.createElement('tbody');
+    built.rows.slice(0, 5).forEach(function(r){
+      var tr2 = document.createElement('tr');
+      cols.forEach(function(h){ var td = document.createElement('td'); td.textContent = (r[h] === undefined ? '' : r[h]); tr2.appendChild(td); });
+      tb.appendChild(tr2);
+    });
+    t.appendChild(tb);
+  }
+  function fmtBytes(n){ return n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB'; }
+
+  /* ---------- download ---------- */
+  function csvForDownload(){
+    if (!state.built) return null;
+    if (state.built.rows.length > FREE_ROWS && !state.paid) {
+      // free tier: first 200 rows only — rebuild a truncated version
+      var part = { headers: state.parsed.headers, rows: state.parsed.rows.slice(0, FREE_ROWS) };
+      var b = M.build(part, state.mapping);
+      return b.csv;
+    }
+    return state.built.csv;
+  }
+  function download(){
+    var csv = csvForDownload();
+    if (csv == null) return;
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'shopify-import.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
+  /* ---------- events ---------- */
+  var drop = $('drop'), fileInput = $('file');
+  drop.addEventListener('click', function(){ fileInput.click(); });
+  drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+  fileInput.addEventListener('change', function(){ handleFile(fileInput.files[0]); });
+  ['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    handleFile(f);
+  });
+  $('download').addEventListener('click', download);
+  $('downloadFree').addEventListener('click', download);
+  $('unlock').addEventListener('click', startUnlock);
+  $('checkPaid').addEventListener('click', function(){
+    $('payErr').classList.remove('hidden'); $('payErr').textContent = 'Checking…';
+    refreshPaid().then(function(p){
+      $('payErr').textContent = p ? 'Paid — unlimited unlocked.' : 'No payment found yet. If you just paid, wait a few seconds and check again.';
+      if (p) rebuild();
+    });
+  });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refreshPaid().then(function(){ if (state.built) rebuild(); }); });
+  window.addEventListener('focus', function(){ refreshPaid().then(function(){ if (state.built) rebuild(); }); });
+
+  // initial paid check (silent)
+  refreshPaid();
+})();
+</script>
+</body>
+</html>
