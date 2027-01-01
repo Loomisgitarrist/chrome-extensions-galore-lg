@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV Checker — check &amp; fix a CSV before upload (free, in your browser)</title>
+<meta name="description" content="Drop a CSV and see in plain words what will break the upload: broken quotes, wrong delimiter, decimal commas, currency signs, duplicate headers, empty rows — and download a fixed file. Runs entirely in your browser; nothing is uploaded.">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
+<style>
+  :root{
+    --ink:#0d1216; --muted:#59636e; --line:#e2e7ed; --bg:#ffffff; --soft:#f5f8f6;
+    --accent:#1f7a52; --accent-dark:#16613f; --accent-soft:#e7f3ec; --radius:16px;
+    --bad:#b3261e; --bad-soft:#fdecea; --warn:#8a5a00; --warn-soft:#fff5e0; --info:#34506b; --info-soft:#eaf1f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+  header.site{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+              border-bottom:1px solid var(--line);z-index:20}
+  header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px;max-width:1100px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.015em;font-size:18px;text-decoration:none;white-space:nowrap}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:9px}
+  nav a:hover{color:var(--ink);background:var(--soft)}
+  main{padding:44px 0 70px}
+  h1{font-size:clamp(28px,4.4vw,42px);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:19px;color:var(--muted);margin:0 0 26px;max-width:680px}
+  .drop{border:2px dashed #b9d6c6;border-radius:var(--radius);background:var(--accent-soft);
+        padding:34px 24px;text-align:center;cursor:pointer;transition:background .15s}
+  .drop:hover,.drop.over{background:#dcf0e4}
+  .drop strong{display:block;font-size:18px;margin-bottom:6px}
+  .drop span{color:var(--muted);font-size:14px}
+  input[type=file]{display:none}
+  .btn{display:inline-block;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;
+       text-decoration:none;background:var(--accent);color:#fff;border:0;cursor:pointer;
+       box-shadow:0 6px 18px rgba(31,122,82,.25)}
+  .btn:hover{background:var(--accent-dark)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.small{padding:10px 16px;font-size:14px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:var(--soft)}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:22px;background:#fff}
+  .card h2{font-size:20px;letter-spacing:-.01em;margin:0 0 6px}
+  .card p.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .score{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+         font-size:24px;font-weight:800;border:5px solid var(--line);flex:none}
+  .score.good{border-color:#2f9a68;color:#1f7a52}
+  .score.warn{border-color:#e0a32e;color:#8a5a00}
+  .score.bad{border-color:#c9342a;color:#b3261e}
+  .verdict .vt{font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .verdict .vs{font-size:14px;color:var(--muted)}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;margin:16px 0 4px}
+  .stat b{display:block;font-size:22px;letter-spacing:-.02em}
+  .stat span{font-size:13px;color:var(--muted)}
+  ul.issues{list-style:none;margin:14px 0 0;padding:0}
+  ul.issues li{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  ul.issues li.error{border-left-color:var(--bad);background:var(--bad-soft)}
+  ul.issues li.warning{border-left-color:#e0a32e;background:var(--warn-soft)}
+  ul.issues li.info{border-left-color:#7d9bb8;background:var(--info-soft)}
+  ul.issues .t{font-weight:700;font-size:15px}
+  ul.issues .d{font-size:14px;color:#3c4650;margin-top:2px}
+  ul.issues .ex{font-size:13px;color:var(--muted);margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .paywall{border:1px solid #e6c76a;background:#fffaf0;border-radius:var(--radius);padding:22px;margin-top:22px}
+  .paywall h2{font-size:20px;margin:0 0 6px}
+  .paywall p{font-size:15px;color:#5a4a1e;margin:0 0 14px}
+  .paid-badge{display:inline-block;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;
+              font-size:13px;padding:4px 10px;border-radius:999px;margin-left:8px}
+  .foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .hidden{display:none}
+  .err{color:#a33;font-size:14px;margin-top:10px}
+  .ok{color:#1f7a52;font-size:14px;margin-top:10px}
+  @media(max-width:620px){.stats{gap:16px}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/images/brand/pwa-192.png" alt="">
+      Chrome Extensions Galore LG
+    </a>
+    <nav>
+      <a href="/">All extensions</a>
+      <a href="https://chromewebstore.google.com/detail/ldoikjmogmoelaaeoailmhpjdmdjgmaf" target="_blank" rel="noopener">Chrome extension</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>CSV Checker — <em>find the error before upload</em></h1>
+  <p class="lead">Drop your CSV. You get a plain-words report on what will make the upload fail or quietly mangle your data — broken quotes, wrong separator, decimal commas, currency signs, duplicate headers, empty rows — and a fixed file in one click. Everything runs on this page; <strong>nothing is uploaded</strong>.</p>
+
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a CSV file">
+    <strong>Drop a CSV file here, or click to choose one</strong>
+    <span>Stays on your device · works with , ; and tab separated files</span>
+  </div>
+  <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv">
+
+  <div id="warnings" class="err hidden"></div>
+
+  <section class="card hidden" id="resultCard">
+    <h2>Report <span class="paid-badge hidden" id="paidBadge">Unlimited unlocked</span></h2>
+    <div class="verdict">
+      <div class="score" id="score">–</div>
+      <div>
+        <div class="vt" id="verdictLabel"></div>
+        <div class="vs" id="verdictSub"></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sRows">0</b><span>rows</span></div>
+      <div class="stat"><b id="sCols">0</b><span>columns</span></div>
+      <div class="stat"><b id="sDelim">,</b><span>separator found</span></div>
+    </div>
+    <ul class="issues" id="issues"></ul>
+    <div id="cleanBox" class="hidden">
+      <p class="ok" style="margin-top:14px"><b>No problems found.</b> This file looks ready to upload.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="download">Download CSV</button>
+      <button class="btn ghost" id="downloadFixed">Fix &amp; download</button>
+      <span id="sizeNote" class="hint" style="margin:0"></span>
+    </div>
+    <div id="fixInfo" class="ok hidden"></div>
+  </section>
+
+  <div class="paywall hidden" id="paywall">
+    <h2>This file has <span id="pwRows">0</span> rows — the free tier checks files up to 200 rows</h2>
+    <p>Small files are free. Unlock unlimited rows for <b>€9</b> — one-time, no subscription, no account needed.</p>
+    <div class="actions">
+      <button class="btn" id="unlock">Unlock unlimited — €9</button>
+      <button class="btn ghost" id="checkPaid">I already paid — check again</button>
+    </div>
+    <div id="payErr" class="err hidden"></div>
+  </div>
+
+  <p class="foot">Same checks as the Chrome extension <a href="https://chromewebstore.google.com/detail/ldoikjmogmoelaaeoailmhpjdmdjgmaf" target="_blank" rel="noopener">CSV Checker</a> — it watches your upload forms and shows this report right on the page. No file ever leaves this page.</p>
+</main>
+
+<script src="/js/csv-validator.js"></script>
+<script>
+(function(){
+  'use strict';
+  var V = window.CSVPreflight;
+  var SLUG = 'csv-preflight';
+  var FREE_ROWS = 200;
+  var state = { rawText:null, fileName:'file.csv', analysis:null, paid:false, apiKey:null };
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- ExtensionPay (web-safe: key in localStorage) ---------- */
+  function keyStore(){
+    try { return localStorage.getItem('ep_key_' + SLUG); } catch(e){ return state.apiKey; }
+  }
+  function setKey(k){ state.apiKey = k; try { localStorage.setItem('ep_key_' + SLUG, k); } catch(e){} }
+  function api(path, opts){
+    return fetch('https://extensionpay.com/extension/' + SLUG + '/' + path, opts).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function ensureKey(){
+    var k = keyStore();
+    if (k) { state.apiKey = k; return Promise.resolve(k); }
+    return api('api/new-key', { method:'POST' }).then(function(k){
+      var key = (typeof k === 'string') ? k : String(k);
+      setKey(key); return key;
+    });
+  }
+  function refreshPaid(){
+    return ensureKey().then(function(k){
+      return api('api/v2/user?api_key=' + encodeURIComponent(k));
+    }).then(function(u){
+      state.paid = !!(u && u.paid);
+      renderPaid();
+      return state.paid;
+    }).catch(function(){ return state.paid; });
+  }
+  function renderPaid(){
+    $('paidBadge').classList.toggle('hidden', !state.paid);
+    if (state.paid) $('paywall').classList.add('hidden');
+  }
+  function startUnlock(){
+    ensureKey().then(function(k){
+      window.open('https://extensionpay.com/extension/' + SLUG + '/choose-plan?api_key=' + encodeURIComponent(k), '_blank', 'noopener');
+      $('payErr').classList.remove('hidden');
+      $('payErr').textContent = 'After paying, come back to this tab — the unlock is picked up automatically.';
+    }).catch(function(){ $('payErr').classList.remove('hidden'); $('payErr').textContent = 'Could not reach the payment page. Check your connection and try again.'; });
+  }
+
+  /* ---------- file handling ---------- */
+  function handleFile(file){
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){ loadText(String(reader.result || ''), file.name); };
+    reader.onerror = function(){ showWarn('The file could not be read.'); };
+    reader.readAsText(file);
+  }
+  function showWarn(msg){
+    $('warnings').classList.toggle('hidden', !msg);
+    $('warnings').textContent = msg || '';
+  }
+  function loadText(text, name){
+    showWarn('');
+    state.rawText = text;
+    state.fileName = name || 'file.csv';
+    var res;
+    try { res = V.analyze(text, { fileName: state.fileName, fileSize: text.length }); }
+    catch(e){ showWarn('This file could not be read as CSV.'); return; }
+    state.analysis = res;
+    $('fixInfo').classList.add('hidden');
+    if (!state.paid && res.stats.rows > FREE_ROWS) renderGate(res);
+    else render(res);
+  }
+
+  function renderGate(res){
+    $('resultCard').classList.add('hidden');
+    $('paywall').classList.remove('hidden');
+    $('pwRows').textContent = res.stats.rows;
+  }
+
+  function render(res){
+    $('paywall').classList.add('hidden');
+    $('resultCard').classList.remove('hidden');
+
+    var c = res.counts;
+    var tone, label, sub;
+    if (c.errors > 0) { tone='bad'; label='Likely to fail import'; sub='Fix the errors below before uploading.'; }
+    else if (c.warnings > 0) { tone='warn'; label='Needs a look'; sub='Probably imports — but these are the usual silent failures.'; }
+    else { tone='good'; label='Looks good'; sub='No errors or warnings found.'; }
+
+    var scoreEl = $('score');
+    scoreEl.textContent = res.score;
+    scoreEl.className = 'score ' + tone;
+    $('verdictLabel').textContent = label;
+    $('verdictSub').textContent = sub;
+
+    $('sRows').textContent = res.stats.rows;
+    $('sCols').textContent = res.stats.columns;
+    $('sDelim').textContent = res.stats.delimiter === '\t' ? 'tab' : res.stats.delimiter;
+
+    var ul = $('issues'); ul.innerHTML = '';
+    res.issues.slice(0, 24).forEach(function(it){
+      var li = document.createElement('li');
+      li.className = it.severity;
+      var t = document.createElement('div'); t.className = 't'; t.textContent = it.title; li.appendChild(t);
+      var d = document.createElement('div'); d.className = 'd'; d.textContent = it.detail; li.appendChild(d);
+      if (it.examples && it.examples.length) {
+        var ex = document.createElement('div'); ex.className = 'ex';
+        ex.textContent = it.examples.slice(0, 2).map(function(e){
+          return 'row ' + e.row + (e.column ? ' · ' + e.column : '') + ': ' + e.value;
+        }).join('   |   ');
+        li.appendChild(ex);
+      }
+      ul.appendChild(li);
+    });
+    if (res.issues.length > 24) {
+      var more = document.createElement('li'); more.className = 'info';
+      more.textContent = '+ ' + (res.issues.length - 24) + ' more…';
+      ul.appendChild(more);
+    }
+
+    $('cleanBox').classList.toggle('hidden', res.issues.length > 0);
+    $('downloadFixed').disabled = c.fixable === 0;
+    $('sizeNote').textContent = res.stats.rows + ' rows · ' + fmtBytes(state.rawText.length);
+  }
+
+  function fmtBytes(n){ return n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB'; }
+
+  /* ---------- download ---------- */
+  function downloadText(text, name){
+    var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function cleanName(base){
+    return (base || 'file.csv').replace(/\.(csv|tsv|txt)$/i, '') + '-fixed.csv';
+  }
+  function downloadOriginal(){
+    if (state.rawText == null) return;
+    downloadText(state.rawText, state.fileName);
+  }
+  function downloadFixed(){
+    if (state.rawText == null) return;
+    var fixed;
+    try { fixed = V.autoFix(state.rawText); } catch(e){ showWarn('Could not fix this file.'); return; }
+    downloadText(fixed.text, cleanName(state.fileName));
+
+    var after = V.analyze(fixed.text, { fileName: state.fileName, fileSize: fixed.text.length });
+    var parts = [];
+    fixed.changes.forEach(function(ch){
+      if (ch.code === 'cell_whitespace') parts.push('trimmed ' + ch.count + ' cell(s)');
+      else if (ch.code === 'blank_rows') parts.push('removed ' + ch.count + ' empty row(s)');
+      else if (ch.code === 'duplicate_rows') parts.push('removed ' + ch.count + ' duplicate row(s)');
+      else if (ch.code === 'numbers') parts.push('normalised ' + ch.count + ' number(s)');
+      else if (ch.code === 'delimiter') parts.push('converted to comma CSV');
+    });
+    var info = $('fixInfo');
+    info.classList.remove('hidden');
+    info.textContent = parts.length
+      ? 'Fixed: ' + parts.join(', ') + '. ' + (after.counts.errors + after.counts.warnings > 0
+          ? (after.counts.errors + after.counts.warnings) + ' item(s) below still need a quick look.'
+          : 'The downloaded file has no remaining issues.')
+      : 'Nothing needed fixing — the file was downloaded unchanged.';
+    render(after);
+  }
+
+  /* ---------- events ---------- */
+  var drop = $('drop'), fileInput = $('file');
+  drop.addEventListener('click', function(){ fileInput.click(); });
+  drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+  fileInput.addEventListener('change', function(){ handleFile(fileInput.files[0]); });
+  ['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    handleFile(f);
+  });
+  $('download').addEventListener('click', downloadOriginal);
+  $('downloadFixed').addEventListener('click', downloadFixed);
+  $('unlock').addEventListener('click', startUnlock);
+  $('checkPaid').addEventListener('click', function(){
+    $('payErr').classList.remove('hidden'); $('payErr').textContent = 'Checking…';
+    refreshPaid().then(function(p){
+      $('payErr').textContent = p ? 'Paid — unlimited unlocked.' : 'No payment found yet. If you just paid, wait a few seconds and check again.';
+      if (p && state.analysis) render(state.analysis);
+    });
+  });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refreshPaid().then(function(){ if (state.analysis && state.analysis.stats.rows > FREE_ROWS) render(state.analysis); }); });
+  window.addEventListener('focus', function(){ refreshPaid(); });
+
+  refreshPaid();
+})();
+</script>
+</body>
+</html>
