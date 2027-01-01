@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify supplier price update — new supplier cost list to Shopify CSV (free, in your browser)</title>
+<meta name="description" content="Got a new supplier price list? Upload it with your Shopify product export: see every old price, new price and margin before you import, catch pack-size and missing-SKU traps, and download the ready Shopify CSV. Runs in your browser — nothing is uploaded.">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
+<style>
+  :root{
+    --ink:#0d1216; --muted:#59636e; --line:#e2e7ed; --bg:#ffffff; --soft:#f5f8f6;
+    --accent:#1f7a52; --accent-dark:#16613f; --accent-soft:#e7f3ec; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+  header.site{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+              border-bottom:1px solid var(--line);z-index:20}
+  header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px;max-width:1100px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.015em;font-size:18px;text-decoration:none;white-space:nowrap}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:9px}
+  nav a:hover{color:var(--ink);background:var(--soft)}
+  main{padding:44px 0 70px}
+  h1{font-size:clamp(28px,4.4vw,42px);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:19px;color:var(--muted);margin:0 0 26px;max-width:700px}
+  .btn{display:inline-block;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;
+       text-decoration:none;background:var(--accent);color:#fff;border:0;cursor:pointer;
+       box-shadow:0 6px 18px rgba(31,122,82,.25)}
+  .btn:hover{background:var(--accent-dark)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.small{padding:10px 16px;font-size:14px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:var(--soft)}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:22px;background:#fff}
+  .card h2{font-size:20px;letter-spacing:-.01em;margin:0 0 6px}
+  .card p.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid2 > div{min-width:0}
+  label.fld{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input[type=file]{width:100%;font-size:14px;padding:10px;border:1px dashed #b9d6c6;border-radius:10px;background:var(--accent-soft)}
+  select,input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff;color:var(--ink)}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .info{font-size:13px;color:var(--muted);margin-top:8px;word-break:break-word}
+  .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted);margin-top:10px}
+  .sum-row{display:flex;gap:10px;align-items:baseline}
+  .sum-num{font-weight:800;font-size:26px;letter-spacing:-.02em}
+  .sum-cap{font-size:14px;color:var(--muted)}
+  .sum-note{font-size:13px;color:var(--muted);margin:8px 0 4px}
+  .tbl-title{font-weight:700;font-size:15px;margin:18px 0 6px}
+  .scroll{overflow:auto;max-height:360px;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;white-space:nowrap;position:sticky;top:0}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  td.b{font-weight:700;color:var(--accent-dark)}
+  td.t{max-width:320px;word-break:break-word}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .paywall{border:1px solid #e6c76a;background:#fffaf0;border-radius:var(--radius);padding:22px;margin-top:22px}
+  .paywall h2{font-size:20px;margin:0 0 6px}
+  .paywall p{font-size:15px;color:#5a4a1e;margin:0 0 14px}
+  .paid-badge{display:inline-block;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;margin-left:8px}
+  .empty-note{font-size:14px;color:var(--muted);padding:6px 0}
+  .err{color:#a33;font-size:14px;margin-top:10px}
+  .prose h2{font-size:20px;margin:30px 0 8px;letter-spacing:-.01em}
+  .prose p,.prose li{font-size:15.5px;color:#2a333c}
+  .prose ul{padding-left:20px}
+  details{border-bottom:1px solid var(--line);padding:12px 0}
+  summary{font-weight:600;cursor:pointer}
+  .foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .hidden{display:none}
+  @media(max-width:700px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/images/brand/pwa-192.png" alt="">
+      Chrome Extensions Galore LG
+    </a>
+    <nav>
+      <a href="/">All tools</a>
+      <a href="/tools/csv-to-shopify.html">Supplier CSV → Shopify</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>New supplier price list → <em>updated Shopify prices</em></h1>
+  <p class="lead">Your supplier sends new costs. Upload their price list and your Shopify product export: you see every old price, new price and margin <strong>before</strong> anything goes live, pack-size and missing-SKU traps are caught, and you download a Shopify-import-ready CSV. Everything runs on this page — <strong>nothing is uploaded</strong>.</p>
+
+  <section class="card">
+    <h2>1 · Your products</h2>
+    <p class="hint">Shopify admin → Products → Export → <em>CSV for Excel, numbers without thousand separators</em> (all products, or just the ones you are repricing).</p>
+    <input type="file" id="shopFile" accept=".csv,text/csv">
+    <div class="info" id="shopInfo">No file loaded.</div>
+    <div class="grid3">
+      <div><label class="fld" for="colSku">SKU column</label><select id="colSku"></select></div>
+      <div><label class="fld" for="colPrice">Price column</label><select id="colPrice"></select></div>
+      <div><label class="fld" for="colCost">Cost column</label><select id="colCost"></select></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Supplier price list</h2>
+    <p class="hint">CSV from your supplier with a SKU column and a cost column. Comma or semicolon, German numbers like <code>12,50</code>, a currency symbol — all fine.</p>
+    <input type="file" id="supFile" accept=".csv,text/csv">
+    <div class="info" id="supInfo">No file loaded.</div>
+    <div class="grid3">
+      <div><label class="fld" for="colSupSku">SKU column</label><select id="colSupSku"></select></div>
+      <div><label class="fld" for="colSupCost">Cost column</label><select id="colSupCost"></select></div>
+      <div><label class="fld" for="colSupPack">Units per pack (optional)</label><select id="colSupPack"></select></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Pricing rule</h2>
+    <p class="hint">Same rule for every matched SKU. Nothing is changed unless you download the file.</p>
+    <div class="grid4">
+      <div><label class="fld" for="ruleMode">Rule</label><select id="ruleMode"><option value="factor">Cost × factor</option><option value="margin">Target margin %</option></select></div>
+      <div id="factorWrap"><label class="fld" for="ruleFactor">Factor</label><input type="number" id="ruleFactor" value="2.2" step="0.05" min="0.1"></div>
+      <div id="marginWrap" class="hidden"><label class="fld" for="ruleMargin">Margin %</label><input type="number" id="ruleMargin" value="55" step="1" min="1" max="95"></div>
+      <div><label class="fld" for="ruleRounding">Rounding</label><select id="ruleRounding">
+        <option value="99">Round up to .99</option>
+        <option value="95">Round up to .95</option>
+        <option value="90">Round up to .90</option>
+        <option value="10">Round up to 0.10</option>
+        <option value="50">Round up to 0.50</option>
+        <option value="whole">Round up to whole euro</option>
+        <option value="none">No rounding</option>
+      </select></div>
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <div><label class="fld" for="minMargin">Minimum margin % (floor — anything under it is held)</label><input type="number" id="minMargin" value="0" step="1" min="0" max="90"></div>
+      <div><label class="fld" for="flagPct">Hold price changes bigger than ±%</label><input type="number" id="flagPct" value="20" step="1" min="1"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="applyFlagged"> Apply big changes anyway (otherwise they are held for review)</label>
+    <label class="chk"><input type="checkbox" id="updateCost" checked> Also write the supplier cost into “Cost per item”</label>
+    <div class="actions"><button id="btnPlan" class="btn" disabled>Preview changes</button></div>
+  </section>
+
+  <section class="card">
+    <h2>4 · Review, then download</h2>
+    <div id="summary"><div class="empty-note">Load both files and press “Preview changes”. You will see every price before you download anything.</div></div>
+    <div id="preview"></div>
+    <div id="exceptions"></div>
+    <div class="actions">
+      <button id="btnCsv" class="btn" disabled>Download Shopify CSV</button>
+      <button id="btnExc" class="btn ghost" disabled>Download exceptions</button>
+    </div>
+    <div class="note">Import in Shopify: <strong>Products → Import</strong>, tick <strong>“Overwrite existing products that have the same handle”</strong>. Only <em>Variant Price</em> (and <em>Cost per item</em> if you left the box ticked) is changed — every other column is exactly as you exported it, so variants, images and options are not touched. Keep a copy of the previous export: rolling back is importing it again.</div>
+  </section>
+
+  <section id="paywall" class="paywall hidden">
+    <h2>Free plan: 100 price changes at a time</h2>
+    <p id="payNote"></p>
+    <div class="actions">
+      <button id="payBtn" class="btn">Unlock unlimited — 9 € (one-time)</button>
+      <button id="checkPaid" class="btn ghost">I already paid — check again</button>
+    </div>
+    <div class="err" id="payErr"></div>
+  </section>
+
+  <section class="prose">
+    <h2>Why not just edit the spreadsheet?</h2>
+    <p>You can — that is what most stores do today, and it is where the expensive mistakes come from:</p>
+    <ul>
+      <li><strong>Pack-size switch.</strong> The supplier silently changes a line from “per unit” to “per case of 12”. The SKU stays the same, the cost jumps 12× — or drops 12× and you sell at a loss. The optional <em>units per pack</em> column divides the cost for you.</li>
+      <li><strong>Silent mismatches.</strong> A SKU with a trailing space, a lowercase letter or a missing zero matches nothing — or matches two variants that share a SKU and zeroes the wrong prices.</li>
+      <li><strong>Decimal slips.</strong> One typo in a factor column puts a 3 € item out at 300 €, or a 30 € item at 3 €, and you only notice from the orders.</li>
+      <li><strong>Blank cells.</strong> A supplier sheet with empty cost cells wipes the price or the cost field on import.</li>
+    </ul>
+    <p>This tool refuses to guess: unmatched, duplicated, blank, below-floor and big-jump rows are listed separately and left out of the file until you decide. Big jumps can be allowed with one tick if you want them.</p>
+
+    <h2>Questions</h2>
+    <details><summary>Is my product data uploaded anywhere?</summary><p>No. The files are read with JavaScript in your browser and never sent to a server. Reloading the page clears them.</p></details>
+    <details><summary>Which Shopify export should I use?</summary><p>Products → Export → CSV. “CSV for Excel” is a legacy format — use the plain CSV option with numbers without thousand separators. The tool also reads the German export headers (Varianten-SKU, Variantenpreis, Kosten pro Artikel).</p></details>
+    <details><summary>Does it work for a supplier list in Excel?</summary><p>Save it as CSV first (File → Save as → CSV). Keep the header row with the SKU and cost columns.</p></details>
+    <details><summary>What about the compare-at (sale) price?</summary><p>It is left as exported. If you run permanent discounts, check it after import — Shopify shows the sale percentage from the compare-at price.</p></details>
+  </section>
+
+  <div class="foot">
+    <a href="/">← All tools</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
+  </div>
+</main>
+
+<script src="/js/repricer.js"></script>
+<script src="/js/repricer-ui.js"></script>
+<script>
+(function(){
+  var SLUG = 'shopify-repricer';
+  var paid = false, apiKey = null;
+  try { apiKey = localStorage.getItem('ep_key_' + SLUG); } catch(e){}
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type':'application/json' }, opts.headers || {});
+    return fetch('https://extensionpay.com/extension/' + SLUG + '/' + path, opts).then(function(r){ return r.json(); });
+  }
+  function refreshPaid(){
+    if (!apiKey) return Promise.resolve(false);
+    return fetch('https://extensionpay.com/api/v2/user?api_key=' + encodeURIComponent(apiKey))
+      .then(function(r){ return r.json(); })
+      .then(function(u){ paid = !!(u && u.paid); if (paid) RepricerUI.setPaid(true); return paid; })
+      .catch(function(){ return paid; });
+  }
+  RepricerUI.init({ onUpgrade: openCheckout });
+  function openCheckout(){
+    var go = function(k){ window.open('https://extensionpay.com/extension/' + SLUG + '/choose-plan?api_key=' + encodeURIComponent(k), '_blank', 'noopener'); };
+    if (apiKey) return go(apiKey);
+    api('api/new-key', { method:'POST' }).then(function(k){
+      if (!k || typeof k !== 'string') throw new Error('no key');
+      apiKey = k;
+      try { localStorage.setItem('ep_key_' + SLUG, k); } catch(e){}
+      go(k);
+    }).catch(function(){ document.getElementById('payErr').textContent = 'Checkout could not be opened — please try again in a moment.'; });
+  }
+  document.getElementById('checkPaid').addEventListener('click', function(){
+    refreshPaid().then(function(p){
+      document.getElementById('payErr').textContent = p ? 'Paid — unlimited unlocked.' : 'No payment found yet. If you just paid, wait a few seconds and check again.';
+    });
+  });
+  refreshPaid();
+})();
+</script>
+</body>
+</html>
