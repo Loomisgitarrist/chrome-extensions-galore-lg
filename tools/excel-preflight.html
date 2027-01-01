@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Preflight — check an .xlsx before you import it (free, in your browser)</title>
+<meta name="description" content="Drop a supplier .xlsx and see what will break the import: merged cells, numbers stored as text, lost leading zeros, comma decimals, hidden rows, duplicates. Download a clean CSV. Runs in your browser — nothing is uploaded.">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
+<style>
+  :root{
+    --ink:#0d1216; --muted:#59636e; --line:#e2e7ed; --bg:#ffffff; --soft:#f5f8f6;
+    --accent:#1f7a52; --accent-dark:#16613f; --accent-soft:#e7f3ec; --radius:16px; --warn:#8a6100; --bad:#b3261e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+  header.site{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+              border-bottom:1px solid var(--line);z-index:20}
+  header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px;max-width:1100px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.015em;font-size:18px;text-decoration:none;white-space:nowrap}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:9px}
+  nav a:hover{color:var(--ink);background:var(--soft)}
+  main{padding:44px 0 70px}
+  h1{font-size:clamp(28px,4.4vw,42px);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:19px;color:var(--muted);margin:0 0 26px;max-width:700px}
+  .btn{display:inline-block;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;
+       text-decoration:none;background:var(--accent);color:#fff;border:0;cursor:pointer;
+       box-shadow:0 6px 18px rgba(31,122,82,.25)}
+  .btn:hover{background:var(--accent-dark)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:var(--soft)}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:22px;background:#fff}
+  .card h2{font-size:20px;letter-spacing:-.01em;margin:0 0 6px}
+  .card p.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .drop{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;
+        padding:30px 16px;border:1px dashed #9fcbb4;border-radius:var(--radius);background:var(--accent-soft);cursor:pointer}
+  .drop.over{background:#d6eee0;border-color:var(--accent)}
+  .drop input{display:none}
+  .drop strong{font-size:16px}
+  .drop span{font-size:14px;color:var(--muted)}
+  select{width:100%;max-width:340px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff;color:var(--ink)}
+  label.fld{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  .info{font-size:13px;color:var(--muted);margin-top:8px;word-break:break-word}
+  .hidden{display:none !important}
+  .score{display:flex;gap:10px;align-items:baseline;margin-top:6px}
+  .score-num{font-weight:800;font-size:34px;letter-spacing:-.02em}
+  .score-cap{font-size:14px;color:var(--muted)}
+  .verdict{font-size:16px;font-weight:800;margin:2px 0 8px}
+  .verdict.bad{color:var(--bad)}.verdict.warn{color:var(--warn)}.verdict.good{color:var(--accent-dark)}
+  .issue{border:1px solid var(--line);border-left:4px solid #c4ccd4;border-radius:12px;padding:11px 13px;margin-top:10px}
+  .issue.error{border-left-color:var(--bad);background:#fdf3f2}
+  .issue.warn{border-left-color:#d19a1e;background:#fffaf0}
+  .issue.info{border-left-color:#7b8b9a;background:#f8fafb}
+  .it-head{display:flex;gap:8px;align-items:center;font-size:15px}
+  .tag{font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:5px;background:#e9eef3;color:#43505c}
+  .issue.error .tag{background:#f6d9d6;color:#8c1d15}
+  .issue.warn .tag{background:#f7e6c2;color:#6d4b00}
+  .it-msg{font-size:14px;color:var(--muted);margin-top:3px}
+  .ex{font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:4px;word-break:break-word}
+  .it-fix{font-size:14px;color:var(--accent-dark);margin-top:4px}
+  .empty-note{font-size:15px;color:var(--muted);margin-top:10px}
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .paywall{border:1px solid #e6c76a;background:#fffaf0;border-radius:var(--radius);padding:22px;margin-top:22px}
+  .paywall h2{font-size:20px;margin:0 0 6px}
+  .paywall p{font-size:15px;color:#5a4a1e;margin:0 0 14px}
+  .err{font-size:14px;color:var(--bad);margin-top:8px}
+  .prose{max-width:760px;margin-top:44px}
+  .prose h2{font-size:22px;letter-spacing:-.01em;margin:34px 0 8px}
+  .prose p,.prose li{font-size:16px;color:#2b343d}
+  .prose li{margin-bottom:6px}
+  details{border-top:1px solid var(--line);padding:12px 0}
+  details summary{cursor:pointer;font-weight:700;font-size:16px}
+  details p{font-size:15px;color:var(--muted);margin:8px 0 0}
+  .foot{margin-top:44px;font-size:14px;color:var(--muted);display:flex;gap:8px}
+  @media (max-width:640px){ .wrap{padding:0 16px} nav{display:none} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/images/brand/favicon-32.png" alt=""> Chrome Extension Tools</a>
+    <nav>
+      <a href="/tools/csv-checker.html">CSV Checker</a>
+      <a href="/tools/csv-to-shopify.html">CSV → Shopify</a>
+      <a href="/tools/shopify-repricer.html">Supplier Repricer</a>
+      <a href="/">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>Excel file? <em>Check it before the import breaks.</em></h1>
+    <p class="lead">Drop the supplier’s <strong>.xlsx</strong> in. You get the list of what will break the import — merged cells, numbers stored as text, lost leading zeros, comma decimals, hidden rows, duplicate rows — and a clean CSV to upload instead. Everything runs in your browser.</p>
+
+    <section class="card">
+      <h2>1 · Choose the Excel file</h2>
+      <label id="drop" class="drop" for="file">
+        <input id="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <strong>Choose an .xlsx file</strong>
+        <span>or drop it here · nothing is uploaded — the file is read on your machine</span>
+      </label>
+      <div id="sheetWrap" class="hidden">
+        <label class="fld" for="sheetSel">Worksheet to check</label>
+        <select id="sheetSel"></select>
+      </div>
+      <div id="sheetInfo" class="info"></div>
+    </section>
+
+    <section class="card">
+      <h2>2 · What the import will trip over</h2>
+      <div id="summary"><div class="empty-note">Choose a file — the report appears here.</div></div>
+      <div id="issues"></div>
+      <div id="fixNotes" class="info"></div>
+      <div class="actions">
+        <button id="btnCsv" class="btn" disabled>Download clean CSV</button>
+      </div>
+      <div class="note info">The clean CSV is the same sheet with the import breakers fixed: merged cells filled, comma decimals and currency symbols turned into plain numbers, text numbers turned into numbers, empty and duplicate rows removed. Text codes with leading zeros stay text. Sheet order, header names and every other column are unchanged.</div>
+    </section>
+
+    <section id="paywall" class="paywall hidden">
+      <h2>Free plan: up to 200 rows at a time</h2>
+      <p id="payNote"></p>
+      <div class="actions">
+        <button id="payBtn" class="btn">Unlock unlimited — 9 € (one-time)</button>
+        <button id="checkPaid" class="btn ghost">I already paid — check again</button>
+      </div>
+      <div class="err" id="payErr"></div>
+    </section>
+
+    <section class="prose">
+      <h2>Why the file looks fine and the import still fails</h2>
+      <p>Excel shows you what it decided the cell is, not what it stores. A store owner on the Shopify community put it this way (29 Dec 2026):</p>
+      <ul>
+        <li><strong>Merged cells.</strong> “The file looks fine in Excel and comes out as one column with half the data missing.”</li>
+        <li><strong>Leading zeros.</strong> “Barcodes and SKUs like 0123456789 arrive as 123456789 because the cell was numeric.”</li>
+        <li><strong>Decimal separators.</strong> “A price of 12,50 in a comma-decimal locale can land as 1250, or as text, and either one poisons the price column.”</li>
+        <li><strong>Duplicates.</strong> Rows that differ only by case or a trailing space “slip past a normal duplicate check”.</li>
+      </ul>
+      <p>Every importer reads the grid, not the screen. This tool reads the same grid the importer reads, before you upload.</p>
+
+      <h2>Questions</h2>
+      <details><summary>Is my file uploaded anywhere?</summary><p>No. The .xlsx is opened and parsed with JavaScript in your browser tab. Nothing is sent to a server, there is no account, and reloading the page clears everything.</p></details>
+      <details><summary>Which file types work?</summary><p>Modern Excel workbooks (.xlsx) only. Old .xls files: open in Excel, “Save as”, choose .xlsx. Password-protected workbooks are not supported.</p></details>
+      <details><summary>Can it restore leading zeros that are already gone?</summary><p>No — once Excel stored 0123456789 as a number, the zero is not in the file any more. The tool tells you which column it suspects (SKU, barcode, EAN, PLZ, order number …), so you can re-export with that column set to text. It does protect codes that are still text.</p></details>
+      <details><summary>Does it change my workbook?</summary><p>No. It never writes to the .xlsx. You download a new CSV next to it.</p></details>
+      <details><summary>Why 200 rows free?</summary><p>Small files are free forever. Real supplier lists are longer; unlimited is a one-time 9 €.</p></details>
+    </section>
+
+    <div class="foot">
+      <a href="/">← All tools</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
+    </div>
+  </div>
+</main>
+
+<script src="/js/xlsx-preflight.js"></script>
+<script src="/js/xlsx-preflight-ui.js"></script>
+<script>
+(function(){
+  var SLUG = 'xlsx-preflight-lg';
+  var paid = false, apiKey = null;
+  try { apiKey = localStorage.getItem('ep_key_' + SLUG); } catch(e){}
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type':'application/json' }, opts.headers || {});
+    return fetch('https://extensionpay.com/extension/' + SLUG + '/' + path, opts).then(function(r){ return r.json(); });
+  }
+  function refreshPaid(){
+    if (!apiKey) return Promise.resolve(false);
+    return fetch('https://extensionpay.com/api/v2/user?api_key=' + encodeURIComponent(apiKey))
+      .then(function(r){ return r.json(); })
+      .then(function(u){ paid = !!(u && u.paid); if (paid) XlsxPreflightUI.setPaid(true); return paid; })
+      .catch(function(){ return paid; });
+  }
+  function openCheckout(){
+    var go = function(k){ window.open('https://extensionpay.com/extension/' + SLUG + '/choose-plan?api_key=' + encodeURIComponent(k), '_blank', 'noopener'); };
+    if (apiKey) return go(apiKey);
+    api('api/new-key', { method:'POST' }).then(function(k){
+      if (!k || typeof k !== 'string') throw new Error('no key');
+      apiKey = k;
+      try { localStorage.setItem('ep_key_' + SLUG, k); } catch(e){}
+      go(k);
+    }).catch(function(){ document.getElementById('payErr').textContent = 'Checkout could not be opened — please try again in a moment.'; });
+  }
+  XlsxPreflightUI.init({ onUpgrade: openCheckout });
+  document.getElementById('checkPaid').addEventListener('click', function(){
+    refreshPaid().then(function(p){
+      document.getElementById('payErr').textContent = p ? 'Paid — unlimited unlocked.' : 'No payment found yet. If you just paid, wait a few seconds and check again.';
+    });
+  });
+  refreshPaid();
+})();
+</script>
+</body>
+</html>
