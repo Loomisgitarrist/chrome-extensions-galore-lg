@@ -7,6 +7,8 @@ COPY terms.html /usr/share/nginx/html/terms.html
 COPY manifest.webmanifest /usr/share/nginx/html/manifest.webmanifest
 COPY sw.js /usr/share/nginx/html/sw.js
 COPY images/ /usr/share/nginx/html/images/
+COPY js/ /usr/share/nginx/html/js/
+COPY tools/ /usr/share/nginx/html/tools/
 
 EXPOSE 80
 
